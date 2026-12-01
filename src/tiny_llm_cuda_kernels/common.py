@@ -9,6 +9,8 @@ Kernels are built lazily, once per process. Launch geometry is given in CUDA ter
 MLX build (total threads, Metal-style, or number of blocks), detected once at runtime.
 """
 
+from operator import attrgetter
+
 import mlx.core as mx
 
 HEADER = r"""
@@ -29,10 +31,48 @@ _GRID_IS_THREADS = None
 _SCALARS = {}
 
 
+_DTYPE = attrgetter("dtype")
+
+
+class _PerDtypeKernel:
+    """One mx.fast.cuda_kernel object per combination of input and output dtypes.
+
+    MLX 0.32.5 caches a cuda_kernel object's generated source by name and template arguments only
+    (ml-explore/mlx#4568). Reusing one object for a second dtype then runs the first dtype's code on the new
+    buffers, which gives wrong results or NaN. A separate object per dtype combination generates its own
+    source. Every input in this package is an array with at least one dimension, so dtypes are enough."""
+
+    __slots__ = ("_spec", "_by_dtypes")
+
+    def __init__(self, **spec):
+        self._spec = spec
+        self._by_dtypes = {}
+
+    def __call__(self, inputs, output_dtypes, **kw):
+        key = (*map(_DTYPE, inputs), *output_dtypes)
+        k = self._by_dtypes.get(key)
+        if k is None:
+            k = self._by_dtypes[key] = mx.fast.cuda_kernel(**self._spec)
+        return k(inputs=inputs, output_dtypes=output_dtypes, **kw)
+
+
+def _source_cache_ignores_dtypes():
+    """True for MLX 0.32.5 and later, which have the cuda_kernel source cache behaviour described above.
+    Older releases take the plain path, so the pinned 0.32.4 decode speed is unchanged."""
+    try:
+        major, minor, patch = (int(p) for p in mx.__version__.split(".")[:3])
+    except ValueError:
+        return True
+    return (major, minor, patch) >= (0, 32, 5)
+
+
+_PER_DTYPE = _source_cache_ignores_dtypes()
+
+
 def kernel(name, inputs, outputs, source, header="", **kw):
     k = _KERNELS.get(name)
     if k is None:
-        k = mx.fast.cuda_kernel(
+        spec = dict(
             name=name,
             input_names=inputs,
             output_names=outputs,
@@ -40,7 +80,7 @@ def kernel(name, inputs, outputs, source, header="", **kw):
             header=HEADER + header,
             **kw,
         )
-        _KERNELS[name] = k
+        k = _KERNELS[name] = _PerDtypeKernel(**spec) if _PER_DTYPE else mx.fast.cuda_kernel(**spec)
     return k
 
 

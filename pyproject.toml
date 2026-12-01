@@ -1,10 +1,11 @@
+# Modified by AmagiLabs: version 0.1.1 (see CHANGELOG.md and NOTICE).
 [build-system]
 requires = ["pdm-backend"]
 build-backend = "pdm.backend"
 
 [project]
 name = "tiny-llm-course"
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.10, <3.13"
 readme = "README.md"
 dependencies = [

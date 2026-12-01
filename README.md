@@ -38,6 +38,10 @@ bash scripts/cuda/setup.sh            # venv in .venv-cuda + Qwen3 0.6B / 1.7B /
 `setup.sh` installs `requirements-cuda.txt`: `mlx[cuda13]==0.32.4`, `mlx-lm==0.31.3`, numpy, pytest and
 huggingface_hub. If your driver only supports CUDA 12, change `mlx[cuda13]` to `mlx[cuda12]` there first.
 
+The pins are the versions the numbers below were measured on. MLX 0.32.5 and later also work as of v0.1.1:
+they cache a `cuda_kernel` object's generated source without its dtypes (ml-explore/mlx#4568), so `common.kernel()` then
+builds one kernel object per dtype combination. `scripts/cuda/test_kernel_dtypes.py` covers it.
+
 ## Use it
 
 Turn the backend on with one environment variable:

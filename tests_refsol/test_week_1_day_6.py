@@ -1,3 +1,5 @@
+# Modified by AmagiLabs: MinimalTokenizer.apply_chat_template, taken from upstream commit
+# 7d2e3b78c6a0c9ff32b36f7c0a2311df2f1aae94 (skyzh/tiny-llm#355). See NOTICE.
 from __future__ import annotations
 
 import mlx.core as mx
@@ -50,6 +52,10 @@ class MinimalTokenizer(FakeTokenizer):
 
     def get_vocab(self) -> dict[str, int]:
         return {}
+
+    # TokenizerWrapper inspects this method even for plain-text generation.
+    def apply_chat_template(self, *args, **kwargs):
+        raise NotImplementedError("This test tokenizer only supports plain text.")
 
 
 class ScriptedModel:

@@ -6,7 +6,7 @@
 # Run the course's reference-solution tests (tests_refsol/) on the CUDA backend, one file at a time,
 # and print a per-file result plus a total. Activate the venv from scripts/cuda/setup.sh first.
 # usage: bash scripts/cuda/run_tests.sh [pytest file globs...]
-#   default: weeks 1-3 and week 4 day 1, the set the CUDA port is checked against
+#   default: weeks 1-3 and week 4 day 1, the set the CUDA port is checked against, plus test_kernel_dtypes.py
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 export TINY_LLM_BACKEND=cuda
@@ -19,7 +19,8 @@ print("mlx", mx.__version__, "| gpu:", mx.is_available(mx.gpu), "| backend:", ti
 PY
 if [ $# -eq 0 ]; then
   set -- tests_refsol/test_week_1_day_*.py tests_refsol/test_week_2_day_*.py \
-    tests_refsol/test_week_2_reference_runtime.py tests_refsol/test_week_3_day_*.py tests_refsol/test_week_4_day_1.py
+    tests_refsol/test_week_2_reference_runtime.py tests_refsol/test_week_3_day_*.py tests_refsol/test_week_4_day_1.py \
+    scripts/cuda/test_kernel_dtypes.py
 fi
 pass=0; fail=0; bad_files=0
 for f in "$@"; do

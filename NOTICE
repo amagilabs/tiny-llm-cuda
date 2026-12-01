@@ -17,11 +17,17 @@ Modified upstream files (each carries a "Modified by AmagiLabs" header):
       Adds an opt-in switch: with TINY_LLM_BACKEND=cuda the reference extension's kernels are
       loaded from src/tiny_llm_cuda_kernels instead of the compiled Metal library. Without the
       variable the file behaves as upstream.
+  pyproject.toml
+      Version bumped to 0.1.1.
+  tests_refsol/test_week_1_day_6.py
+      MinimalTokenizer gains apply_chat_template, as in upstream commit
+      7d2e3b78c6a0c9ff32b36f7c0a2311df2f1aae94 (skyzh/tiny-llm#355), so the test runs with current mlx-lm.
   README.md
       Replaced with this fork's README. The upstream README is kept verbatim as README.upstream.md.
 
 New files (each carries an AmagiLabs copyright header):
   NOTICE
+  CHANGELOG.md
   README.upstream.md          (upstream README.md, moved, content unchanged)
   requirements-cuda.txt
   docs/cuda/DESIGN.md
@@ -32,4 +38,4 @@ New files (each carries an AmagiLabs copyright header):
       src/tiny_llm_ref/qwen3_week3.py and src/tiny_llm_ref/paged_kv_cache.py, applied at import
       time when the CUDA backend is enabled; the upstream files themselves are not edited.
   scripts/cuda/               (setup.sh, run_tests.sh, bench_decode.py, check_fusion.py,
-                               check_mlp.py)
+                               check_mlp.py, test_kernel_dtypes.py)
